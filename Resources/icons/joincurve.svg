@@ -53,7 +53,7 @@
      inkscape:document-units="px"
      inkscape:grid-bbox="true"
      inkscape:window-width="1920"
-     inkscape:window-height="1008"
+     inkscape:window-height="1005"
      inkscape:window-x="0"
      inkscape:window-y="0"
      inkscape:snap-bbox="true"
@@ -79,7 +79,7 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title></dc:title>
+        <dc:title />
       </cc:Work>
     </rdf:RDF>
   </metadata>
@@ -88,8 +88,14 @@
      inkscape:label="Layer 1"
      inkscape:groupmode="layer">
     <path
+       sodipodi:nodetypes="cc"
+       inkscape:connector-curvature="0"
+       id="path76"
+       d="M 38.859444,61.790066 C 67.111531,36.957589 32.125975,22.025459 62.741904,6.3048002"
+       style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+    <path
        style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-       d="M 6.7334688,61.790066 C 45.503616,38.779088 0,22.025459 30.615929,6.3048004"
+       d="M 6.7334688,61.790066 C 34.985556,36.957589 0,22.025459 30.615929,6.3048004"
        id="path828"
        inkscape:connector-curvature="0"
        sodipodi:nodetypes="cc" />
@@ -101,14 +107,14 @@
        style="opacity:1;fill:#ff0000;fill-opacity:1;stroke:none;stroke-width:2;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none" />
     <circle
        r="4"
-       cy="46.598465"
-       cx="22.16127"
+       cy="44.978603"
+       cx="18.050053"
        id="circle77"
        style="opacity:1;fill:#ff0000;fill-opacity:1;stroke:none;stroke-width:2;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none" />
     <circle
        r="4"
-       cy="22.60667"
-       cx="19.438635"
+       cy="20.466566"
+       cx="17.306469"
        id="circle79"
        style="opacity:1;fill:#ff0000;fill-opacity:1;stroke:none;stroke-width:2;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none" />
     <circle
@@ -117,12 +123,6 @@
        cx="30.615929"
        cy="6.3048005"
        r="4" />
-    <path
-       sodipodi:nodetypes="cc"
-       inkscape:connector-curvature="0"
-       id="path81"
-       d="M 38.859456,61.790066 C 77.629604,38.779088 32.125987,22.025459 62.741917,6.3048004"
-       style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
     <circle
        style="opacity:1;fill:#ff0000;fill-opacity:1;stroke:none;stroke-width:2;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none"
        id="circle83"
@@ -136,8 +136,8 @@
        id="circle89"
        style="opacity:1;fill:#ff0000;fill-opacity:1;stroke:none;stroke-width:2;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none" />
     <path
-       style="opacity:1;fill:#00ff00;fill-opacity:1;stroke:#000000;stroke-width:2;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none"
-       d="M 42.733398,26.229074 V 31.13923 H 27.237713 v 5.818359 h 15.495685 v 4.908203 l 7.747842,-7.818359 z"
+       style="opacity:1;fill:#00ff00;fill-opacity:1;stroke:#000000;stroke-width:1.88976378;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none"
+       d="M 37.064086,26.229074 V 31.13923 H 25.347921 V 36.957589 H 37.064086 V 41.865792 L 44.811927,34.047433 Z"
        id="rect91"
        inkscape:connector-curvature="0"
        sodipodi:nodetypes="cccccccc" />
