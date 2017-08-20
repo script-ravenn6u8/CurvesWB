@@ -41,6 +41,7 @@ if App.GuiUp:
     import FreeCADGui as Gui
 
 import Part
+import isocurves
 
 path_curvesWB = os.path.dirname(dummy.__file__)
 path_curvesWB_icons =  os.path.join( path_curvesWB, 'Resources', 'icons')
@@ -58,7 +59,8 @@ class IsoCurve:
     def __init__(self,selfobj):
         selfobj.addProperty("App::PropertyLinkSub","Face","IsoCurve","Input face")
         selfobj.addProperty("App::PropertyFloat","Parameter","IsoCurve","IsoCurve parameter").Parameter=0.
-        selfobj.addProperty("App::PropertyInteger","Number","IsoCurve","Number of IsoCurve").Number=3
+        selfobj.addProperty("App::PropertyInteger","NumberU","IsoCurve","Number of IsoCurve in U direction").NumberU=3
+        selfobj.addProperty("App::PropertyInteger","NumberV","IsoCurve","Number of IsoCurve in V direction").NumberV=3
         selfobj.addProperty("App::PropertyEnumeration","Multi","IsoCurve","Number of IsoCurve").Multi=["Single","Multi"]
         selfobj.addProperty("App::PropertyEnumeration","Orientation","IsoCurve","Curve Orientation").Orientation=["U","V"]
         selfobj.Multi = "Single"
@@ -116,75 +118,24 @@ class IsoCurve:
             else:
                 App.Console.PrintError("Parameter out of range (%f, %f)\n"%(self.u0,self.u1))
 
-    def getuIsoEdges(self, face, samples):
-        res = []
-        n = []
-        #bounds = face.Surface.bounds()
-        if samples <= 1:
-            midParam = self.u0 + (self.u1 - self.u0) / 2
-            n = [midParam]
-        elif samples == 2:
-            n = [self.u0,self.u1]
-        else :
-            brange = self.u1 - self.u0
-            for  i in range(samples-1):
-                n.append(self.u0 + brange*i/(samples-1))
-            n.append(self.u1)
-        for t in n:
-            res.append(face.Surface.uIso(t).toShape())
-        return res
-
-
-    def getvIsoEdges(self, face, samples):
-        res = []
-        n = []
-        #bounds = face.Surface.bounds()
-        if samples <= 1:
-            midParam = self.v0 + (self.v1 - self.v0) / 2
-            n = [midParam]
-        elif samples == 2:
-            n = [self.v0, self.v1]
-        else :
-            brange = self.v1 - self.v0
-            for  i in range(samples-1):
-                n.append(self.v0 + brange*i/(samples-1))
-            n.append(self.v1)
-        for t in n:
-            res.append(face.Surface.vIso(t).toShape())
-        return res
-
 
     def execute(self,selfobj):
 
         face = self.getFace(selfobj)
         #u0,u1,v0,v1 = face.ParameterRange
         if face:
-            if selfobj.Orientation == 'U':
-                if selfobj.Multi == "Multi":
-                    isos = self.getuIsoEdges( face, selfobj.Number)
-                    edges = []
-                    for i in isos:
-                        e = Part.Edge(i)
-                        s = self.split(e,self.v0,self.v1)
-                        edges.append(s)
-                    w = Part.Compound(edges)
+            if selfobj.Multi == 'Multi':
+                w = isocurves.multiIso(face, selfobj.NumberU, selfobj.NumberV).toShape()
+            else:
+                if selfobj.Orientation == 'U':
+                    ci = isocurves.multiIso(face, 1, 0)
+                    ci.paramu = [selfobj.Parameter]
+                    ci.computeU()
                 else:
-                    iso = face.Surface.uIso(selfobj.Parameter)
-                    e = Part.Edge(iso)
-                    w = self.split(e,self.v0,self.v1)
-            elif selfobj.Orientation == 'V':
-                if selfobj.Multi == "Multi":
-                    isos = self.getvIsoEdges( face, selfobj.Number)
-                    edges = []
-                    for i in isos:
-                        e = Part.Edge(i)
-                        s = self.split(e,self.u0,self.u1)
-                        edges.append(s)
-                    w = Part.Compound(edges)
-                else:
-                    iso = face.Surface.vIso(selfobj.Parameter) 
-                    e = Part.Edge(iso)
-                    w = self.split(e,self.u0,self.u1)
+                    ci = isocurves.multiIso(face, 0, 1)
+                    ci.paramv = [selfobj.Parameter]
+                    ci.computeV()
+                w = ci.toShape()
             selfobj.Shape = w
         else:
             return False
@@ -202,10 +153,14 @@ class IsoCurve:
         if prop == 'Multi':
             if selfobj.Multi  == "Single":
                 selfobj.setEditorMode("Parameter", 0)
-                selfobj.setEditorMode("Number", 2)
+                selfobj.setEditorMode("Orientation", 0)
+                selfobj.setEditorMode("NumberU", 2)
+                selfobj.setEditorMode("NumberV", 2)
             elif selfobj.Multi  == "Multi":
                 selfobj.setEditorMode("Parameter", 2)
-                selfobj.setEditorMode("Number", 0)
+                selfobj.setEditorMode("Orientation", 2)
+                selfobj.setEditorMode("NumberU", 0)
+                selfobj.setEditorMode("NumberV", 0)
             selfobj.Proxy.execute(selfobj)
         if prop == 'Parameter':
             if  selfobj.Parameter  < self.p0:
@@ -213,11 +168,17 @@ class IsoCurve:
             elif selfobj.Parameter  > self.p1:
                 selfobj.Parameter  = self.p1
             selfobj.Proxy.execute(selfobj)
-        if prop == 'Number':
-            if  selfobj.Number  < 1:
-                selfobj.Number  = 1
-            elif selfobj.Number  > 100:
-                selfobj.Number  = 100
+        if prop == 'NumberU':
+            if  selfobj.NumberU  < 1:
+                selfobj.NumberU  = 1
+            elif selfobj.NumberU  > 1000:
+                selfobj.NumberU  = 1000
+            selfobj.Proxy.execute(selfobj)
+        if prop == 'NumberV':
+            if  selfobj.NumberV  < 1:
+                selfobj.NumberV  = 1
+            elif selfobj.NumberV  > 1000:
+                selfobj.NumberV  = 1000
             selfobj.Proxy.execute(selfobj)
         if prop == 'Orientation':
             self.getBounds(selfobj)
