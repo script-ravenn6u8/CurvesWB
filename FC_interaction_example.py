@@ -44,6 +44,41 @@ class MarkerOnEdge(graphics.Marker):
             self.points = pts
             for foo in self.on_drag:
                 foo()
+# not yet implemented
+#class MarkerOnShape(graphics.Marker):
+    #def __init__(self, points, shape=None):
+        #super(MarkerOnShape, self).__init__(points, True)
+        #if isinstance(shape,Part.Shape):
+            #self.support = shape
+        #else:
+            #ci = Part.Geom2d.Circle2d()
+            #ci.Radius = 1e50
+            #self.support = ci.toShape(shape)
+
+    #def __repr__(self):
+        ##pts = list()
+        ##for p in self.points:
+            ##pts.append(p.getValue())
+        #return("MarkerOnShape(%s)"%self.support)
+
+    #def drag(self, mouse_coords, fact=1.):
+        #if self.enabled:
+            #pts = self.points
+            #for i, p in enumerate(pts):
+                #p[0] = mouse_coords[0] * fact + self._tmp_points[i][0]
+                #p[1] = mouse_coords[1] * fact + self._tmp_points[i][1]
+                #p[2] = mouse_coords[2] * fact + self._tmp_points[i][2]
+                #v = Part.Vertex(p[0],p[1],p[2])
+                #proj = v.distToShape(self.support)[1][0][1]
+                ## FreeCAD.Console.PrintMessage("%s -> %s\n"%(p.getValue(),proj))
+                #p[0] = proj.x
+                #p[1] = proj.y
+                #p[2] = proj.z
+                ##self.edge_params[i][1] = self.edge_params[i][0].Curve.parameter(proj)
+            #self.points = pts
+            #for foo in self.on_drag:
+                #foo()
+
 
 class ConnectionPolygon(graphics.Polygon):
     std_col = "green"
@@ -91,6 +126,7 @@ class InterpolationPolygon(object):
         self.curve = Part.BSplineCurve()
         self.fp = fp
         self.root_inserted = False
+        #self.support = None # Not yet implemented
         if len(points) > 0:
             if isinstance(points[0],FreeCAD.Vector):
                 self.points = [ConnectionMarker([p]) for p in points]
@@ -107,6 +143,7 @@ class InterpolationPolygon(object):
         self.rm = self.view.getViewer().getSoRenderManager()
         self.sg = self.view.getSceneGraph()
         self.setup_InteractionSeparator()
+        self.update_curve()
 
     def setup_InteractionSeparator(self):
         if self.root_inserted:
@@ -169,8 +206,12 @@ class InterpolationPolygon(object):
     #                i2 = self.points.index(m2)
                     p1 = o.markers[0].points[0]
                     p2 = o.markers[1].points[0]
-                    mp = (p1+p2)/2.0
-                    pts.append(ConnectionMarker([mp]))
+                    #mp = (p1+p2)/2.0
+                    #pts.append(ConnectionMarker([mp]))
+                    par1 = self.curve.parameter(FreeCAD.Vector(p1))
+                    par2 = self.curve.parameter(FreeCAD.Vector(p2))
+                    midpar = (par1+par2)/2.0
+                    pts.append(ConnectionMarker([self.curve.value(midpar)]))                    
         pts.append(self.points[-1])
         self.points = pts
         self.setup_InteractionSeparator()
@@ -178,10 +219,12 @@ class InterpolationPolygon(object):
         return(True)
     
     def quit(self):
-        self.sg.removeChild(self.root)
-        self.root_inserted = False
+        #self.sg.removeChild(self.root)
+        #self.root_inserted = False
         self.root.events.removeEventCallback(coin.SoKeyboardEvent.getClassTypeId(), self._controlCB)
         self.root.unregister()
+        self.sg.removeChild(self.root)
+        self.root_inserted = False
             
 
 
