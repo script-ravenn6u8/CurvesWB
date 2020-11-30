@@ -1,14 +1,11 @@
 # -*- coding: utf-8 -*-
 
-__title__ = ""
+__title__ = "Face Map"
 __author__ = "Christophe Grellier (Chris_G)"
 __license__ = "LGPL 2.1"
-__doc__ = """doc"""
+__doc__ = """Flat map of a 3D face"""
 
-import sys
-if sys.version_info.major >= 3:
-    from importlib import reload
-
+import os
 import FreeCAD
 import FreeCADGui
 import Part
@@ -16,8 +13,8 @@ from freecad.Curves import _utils
 from freecad.Curves import ICONPATH
 
 TOOL_ICON = os.path.join(ICONPATH, 'icon.svg')
-#debug = _utils.debug
-#debug = _utils.doNothing
+# debug = _utils.debug
+# debug = _utils.doNothing
 
 props = """
 App::PropertyBool
@@ -68,44 +65,48 @@ Part::PropertyFilletEdges
 Sketcher::PropertyConstraintList
 """
 
-class TemplateFP:
+
+class FaceMapFP:
     """Creates a ..."""
     def __init__(self, obj):
         """Add the properties"""
-        obj.addProperty("App::PropertyLinkList", "Sources", "Gordon", "Curve network")
-        obj.addProperty("App::PropertyFloat", "Tol3D", "Gordon", "3D tolerance").Tol3D = 1e-5
-        obj.addProperty("App::PropertyFloat", "Tol2D", "Gordon", "Parametric tolerance").Tol2D = 1e-8
+        obj.addProperty("App::PropertyLinkList", "Sources",
+                        "Group", "Tooltip")
+        obj.addProperty("App::PropertyFloat", "float",
+                        "Group", "Tooltip")
         obj.Proxy = self
 
     def execute(self, obj):
         obj.Shape = None
 
     def onChanged(self, obj, prop):
-        return(False)
+        return False
 
-class TemplateVP:
-    def __init__(self,vobj):
-        vobj.Proxy = self
-       
+
+class FaceMapVP:
+    def __init__(self, viewobj):
+        viewobj.Proxy = self
+
     def getIcon(self):
-        return(TOOL_ICON)
+        return TOOL_ICON
 
-    def attach(self, vobj):
-        self.Object = vobj.Object
+    def attach(self, viewobj):
+        self.Object = viewobj.Object
 
     def __getstate__(self):
-        return({"name": self.Object.Name})
+        return {"name": self.Object.Name}
 
-    def __setstate__(self,state):
+    def __setstate__(self, state):
         self.Object = FreeCAD.ActiveDocument.getObject(state["name"])
-        return(None)
+        return None
+
 
 class ToolCommand:
     """Creates a ..."""
     def makeFeature(self, sel=None):
-        fp = FreeCAD.ActiveDocument.addObject("Part::FeaturePython","")
-        TemplateFP(fp)
-        TemplateVP(fp.ViewObject)
+        fp = FreeCAD.ActiveDocument.addObject("Part::FeaturePython", "")
+        FaceMapFP(fp)
+        FaceMapVP(fp.ViewObject)
         FreeCAD.ActiveDocument.recompute()
 
     def Activated(self):
@@ -117,11 +118,14 @@ class ToolCommand:
 
     def IsActive(self):
         if FreeCAD.ActiveDocument:
-            return(True)
+            return True
         else:
-            return(False)
+            return False
 
     def GetResources(self):
-        return {'Pixmap' : TOOL_ICON, 'MenuText': __title__, 'ToolTip': __doc__}
+        return {'Pixmap': TOOL_ICON,
+                'MenuText': __title__,
+                'ToolTip': __doc__}
+
 
 FreeCADGui.addCommand('tool_name', ToolCommand())
