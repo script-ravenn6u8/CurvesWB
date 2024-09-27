@@ -45,6 +45,8 @@ class ProfileShape:
     #     return maxgap
 
     def end_points_2D(self):
+        if not self.BaseShape.isClosed():
+            return self.end_points()
         sp = FreeCAD.Vector()
         ep = FreeCAD.Vector()
         ma = -1e100
@@ -61,8 +63,9 @@ class ProfileShape:
 
     def end_points(self):
         ov = self.BaseShape.OrderedVertexes
-        vl = (ov[0], ov[-1])
-        return [v.Point for v in vl]
+        ep = [ov[0].Point, ov[-1].Point]
+        ep.sort(key=lambda pt: pt.x)
+        return ep
 
     def compute_BSplines(self, rational=False):
         self.BSplines = []
@@ -84,8 +87,10 @@ class ProfileShape:
             shape = self.BaseShape.Wire1
             if rational:
                 shape = self.BaseShape.Wire1.toNurbs().Wire1
+            # print(shape.OrderedEdges)
             for e in shape.OrderedEdges:
                 c = e.Curve.toBSpline(e.FirstParameter, e.LastParameter)
+                # print(c)
                 self.BSplines.append(c)
         c0 = self.BSplines[0].copy()
         if len(self.BSplines) > 1:
@@ -128,7 +133,7 @@ class Path2Rails:
         # self.TangentToFaces = False
         self.ReversedNormal = False
         ruled = Part.makeRuledSurface(self.Rail1.full_bspline.toShape(),
-                                      self.Rail2.full_bspline.toShape())
+                                      self.Rail2.full_bspline.toShape(), 1)
         self.Surface = ruled.Surface
         self.Surface.scaleKnotsToBounds(0.0, 1.0)
 
